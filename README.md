@@ -1,28 +1,30 @@
 # Familia Cortes Bakery
 
-Website mockup prepared for Nora Cortes by Studio 1801.
+Website concept by Studio 1801, using the bakery's own public photographs, published menu and contact details. See SOURCES.md for provenance and assumptions.
 
-Includes a responsive homepage, filterable bake gallery, product dialogs, mobile navigation, FAQs, and a local inquiry preview. The form does not send messages or place orders.
+## Run locally or in Replit
 
-## Preview locally or in Replit
-
-Requires Node.js 18 or later. No package installation is needed.
+Node.js 18 or later. No dependencies or installation are required.
 
 ```sh
 npm run dev
 ```
 
-Open http://localhost:3000. The server respects the PORT environment variable supplied by Replit.
+Open http://localhost:3000. PORT is respected when supplied by the host.
 
-## Deploy on Vercel
+## Vercel
 
-Import this repository. Use the included vercel.json configuration. There is no build step.
+Import the repository using the included vercel.json. No build is required.
 
-## Edit the mockup
+## Features
 
-- index.html: page content and sample gallery entries
-- style.css: styling and responsive layouts
-- app.js: filters, dialogs, navigation and inquiry preview
-- assets/: local photographs and fonts
+- Responsive homepage with real bakery photographs
+- Full published menu with category filters and selectable items
+- Editable inquiry selections that preserve written notes
+- Email draft and copy actions, with explicit delivery status
+- Phone, Instagram, Facebook and original-menu links
+- Native photo dialogs, FAQs and privacy information
 
-Photography is from Unsplash. Product categories and photos are illustrative. Replace them with confirmed offerings and the bakery's own photographs before a client launch. Confirm business details, ordering policies and contact information with Nora before enabling real inquiries. Privacy and terms content must reflect the final site's data handling and ordering process.
+The form does not automatically send email or confirm orders. Customers choose to send from their own email app or use the bakery's contact channels. Published pricing and contact details should be confirmed with the bakery before a commercial launch.
+
+Edit index.html for content, style.css for design, and app.js for interactions. All product photography and fonts are hosted locally.
