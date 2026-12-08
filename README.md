@@ -1,30 +1,40 @@
 # Familia Cortes Bakery
 
-Website concept by Studio 1801, using the bakery's own public photographs, published menu and contact details. See SOURCES.md for provenance and assumptions.
+Website and owner studio by Studio 1801 for Familia Cortes, a cottage home bakery in Dallas-Fort Worth.
 
-## Run locally or in Replit
+## What's in it
 
-Node.js 18 or later. No dependencies or installation are required.
+**Customer site** (`/`)
+- English and Spanish, switched with one tap
+- Full published menu, ordered straight from the page
+- Pickup calendar that only offers days with room (orders per day, days of notice, closed days)
+- Fountain booking, one fountain per day
+- Cake details and an inspiration photo upload
+- Deposit and balance shown before sending; order number on confirmation
+- Order tracking at `/track`
+- Terms and privacy pages
+
+**Owner studio** (`/studio`, preview PIN 1801)
+- Today: new requests, what goes out today, deposits to collect, bake list, celebrations coming back
+- Orders: filter, search, move through New, Confirmed, Deposit paid, Baking, Ready, Picked up
+- Each order: record payments, change the total, move the date, ready-made texts in the customer's language
+- Calendar with capacity per day, close any day
+- Bake list for tomorrow, 3 or 7 days, with cake notes
+- Customers, repeat buyers and yearly celebration reminders
+- Money: monthly sales, collected, still owed, best sellers, Excel download
+- Menu editor (prices, sold out, hide) that updates the site right away
+- Settings: orders per day, fountains per day, notice, deposit %, closed days, payment instructions
+
+## Preview vs launch
+
+This preview saves orders in the browser, so the site and the studio share data on one device. Every read and write goes through `assets/store.js`; at launch only that file changes to use the bakery's live order sheet, and the studio gets real logins.
+
+## Run
+
+Node.js 18 or later, no installs.
 
 ```sh
 npm run dev
 ```
 
-Open http://localhost:3000. PORT is respected when supplied by the host.
-
-## Vercel
-
-Import the repository using the included vercel.json. No build is required.
-
-## Features
-
-- Responsive homepage with real bakery photographs
-- Full published menu with category filters and selectable items
-- Editable inquiry selections that preserve written notes
-- Email draft and copy actions, with explicit delivery status
-- Phone, Instagram, Facebook and original-menu links
-- Native photo dialogs, FAQs and privacy information
-
-The form does not automatically send email or confirm orders. Customers choose to send from their own email app or use the bakery's contact channels. Published pricing and contact details should be confirmed with the bakery before a commercial launch.
-
-Edit index.html for content, style.css for design, and app.js for interactions. All product photography and fonts are hosted locally.
+Open http://localhost:3000. On Vercel, import the repo; no build step.

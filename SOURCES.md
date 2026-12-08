@@ -12,8 +12,6 @@ Contact details reproduced from that source: (469) 473-1065 and bbandbribribaker
 
 All four product photos and the original menu image were downloaded from the public Canva website. No stock product photographs remain. The site menu is transcribed from assets/menu-original.png. Prices may have changed; the interface asks visitors to confirm them directly. Ambiguous cheesecake portions are left unspecified. No quantities are invented for bundles.
 
-The original menu uses a mint-to-blue color field with dark lettering. The revision uses solid mint, chocolate ink and blue actions. Instrument Serif was chosen over a heavy slab or a neutral sans for its narrow editorial shapes, which carry the bakery name without a bulky or rounded silhouette. DM Sans carries navigation, prices and forms.
+Colors come from the bakery's own menu (mint and sky). Type is Instrument Sans, with Instrument Serif italic used for a few words only. The order ticket is the main design idea: customers and the owner see the same numbered ticket.
 
-The composition follows a cake-box idea: real cakes lead the opening photo table, a quieter catalog carries the full menu, then a separate inquiry builder supports the next action. Mobile retains the paired cake photographs and a single-column menu.
-
-The inquiry builder keeps all form data in memory. It prepares an email draft and offers a copy action; it does not transmit, store or confirm orders. No contact message was sent during development. No claims about operating hours, street address, certification, reviews, delivery coverage or allergens were invented.
+Orders, customers and money figures in the studio are made up for the preview and marked as such. Terms and privacy pages are drafts for the bakery to review. No hours, address, reviews or allergen claims were invented.

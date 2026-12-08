@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio | Familia Cortes Bakery</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dcefe2">
+<link rel="preload" href="../assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/studio.css">
+</head>
+<body class="studio">
+<div class="gate" data-gate>
+  <form class="gate-box" data-gate-form>
+    <p class="label">Familia Cortes Bakery</p>
+    <h1>Studio.</h1>
+    <label class="field">PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required></label>
+    <button class="pill go" type="submit">Open the studio</button>
+    <p class="hint">Preview PIN: 1801. At launch each person gets their own login.</p>
+    <p class="err" role="alert" data-gate-err></p>
+  </form>
+</div>
+
+<div class="app" data-app hidden>
+  <aside class="rail">
+    <a class="rail-mark" href="../" title="Open the customer site">Familia Cortes<span>Studio</span></a>
+    <nav class="tabs" aria-label="Studio">
+      <a href="#today" data-tab="today">Today</a>
+      <a href="#orders" data-tab="orders">Orders <b data-newcount></b></a>
+      <a href="#calendar" data-tab="calendar">Calendar</a>
+      <a href="#bake" data-tab="bake">Bake list</a>
+      <a href="#customers" data-tab="customers">Customers</a>
+      <a href="#money" data-tab="money">Money</a>
+      <a href="#menu" data-tab="menu">Menu</a>
+      <a href="#settings" data-tab="settings">Settings</a>
+    </nav>
+    <p class="rail-note">Preview with made-up orders. <a href="../">Place a test order</a> on the site and it shows up here.</p>
+  </aside>
+  <main class="main" data-view aria-live="polite">
+    <div class="sk" style="height:120px;margin-bottom:24px"></div><div class="sk" style="height:60px;margin-bottom:12px"></div><div class="sk" style="height:60px;margin-bottom:12px"></div><div class="sk" style="height:60px"></div>
+  </main>
+</div>
+
+<div class="panel" id="op" aria-hidden="true">
+  <button class="scrim" type="button" data-x tabindex="-1" aria-label="Close"></button>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="op-h">
+    <div class="sheet-top"><span class="label" data-op-label>Order</span><button class="close" type="button" data-x>Close</button></div>
+    <div class="sheet-body" data-op></div>
+  </div>
+</div>
+<div class="toast" role="status" data-toast></div>
+
+<script src="../assets/store.js"></script>
+<script src="../assets/studio.js"></script>
+</body>
+</html>

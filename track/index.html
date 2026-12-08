@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track your order | Familia Cortes Bakery</title>
+<meta name="description" content="Check the status of your Familia Cortes Bakery order with your order number.">
+<meta name="theme-color" content="#dcefe2">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="preview"><span data-i18n="preview">Website preview by Studio 1801. Orders placed here stay on this device and are not sent to the bakery.</span><a href="../studio/" data-i18n="previewLink">See the owner studio</a></div>
+<header class="top">
+  <a class="mark" href="../">Familia Cortes Bakery</a>
+  <nav aria-label="Main"><a href="../#menu" data-i18n="navMenu">Menu</a><a href="../#fountains" data-i18n="navFountains">Fountains</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
+</header>
+<main class="page">
+  <h1 data-i18n="trackH">Where's my order?</h1>
+  <form id="tf" class="prose" novalidate>
+    <div class="two">
+      <label class="field"><span data-i18n="tNo">Order number</span><input name="o" placeholder="FC-0149" autocomplete="off" required maxlength="12"></label>
+      <label class="field"><span data-i18n="tPhone">Last 4 digits of your phone</span><input name="p" inputmode="numeric" maxlength="4" required></label>
+    </div>
+    <div><button class="pill go" type="submit" data-i18n="tBtn">Check status</button></div>
+    <p class="err" role="alert" data-err></p>
+  </form>
+  <div data-out aria-live="polite" style="margin-top:48px;max-width:560px"></div>
+</main>
+<script src="../assets/store.js"></script>
+<script src="../assets/i18n.js"></script>
+<script>
+(function () {
+  const ES = { trackH: '¿Dónde está mi pedido?', tNo: 'Número de pedido', tPhone: 'Últimos 4 dígitos de tu teléfono', tBtn: 'Ver estado',
+    notFound: 'No encontramos ese pedido. Revisa el número y los últimos 4 dígitos.',
+    st: { new: 'Recibido, por confirmar', confirmed: 'Confirmado, falta el anticipo', deposit: 'Anticipo pagado, fecha apartada', baking: 'En el horno', ready: 'Listo para recoger', done: 'Entregado', cancelled: 'Cancelado' },
+    paid: 'Pagado', due: 'Falta', call: 'Llamar a la panadería' };
+  const EN = { notFound: 'We could not find that order. Check the number and the last 4 digits.',
+    st: { new: 'Received, waiting to confirm', confirmed: 'Confirmed, deposit due', deposit: 'Deposit paid, date held', baking: 'In the oven', ready: 'Ready for pick up', done: 'Picked up', cancelled: 'Cancelled' },
+    paid: 'Paid', due: 'Still due', call: 'Call the bakery' };
+  const D = () => window.LANG() === 'es' ? ES : EN;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const f = document.getElementById('tf'), out = document.querySelector('[data-out]'), err = document.querySelector('[data-err]');
+  function tr() { document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (ES[k]) { el.dataset.en = el.dataset.en || el.textContent; el.textContent = window.LANG() === 'es' ? ES[k] : el.dataset.en; } }); }
+  function show(o) {
+    const L = window.LANG(), steps = ['new', 'confirmed', 'deposit', 'baking', 'ready', 'done'];
+    const at = o.status === 'cancelled' ? -1 : steps.indexOf(o.status);
+    out.innerHTML = `<div class="ticket"><div class="no"><span>${esc(o.id)}</span><span>${esc(FC.fmtDate(o.date, L))}</span></div>
+      <div class="big">${esc(D().st[o.status])}</div><div class="perf"></div>
+      <ol class="timeline">${o.status === 'cancelled' ? '' : steps.map((s, i) => `<li class="${i <= at ? 'on' : ''}">${esc(D().st[s])}</li>`).join('')}</ol>
+      <div class="perf"></div><div class="hint">${o.items.map(l => esc(l.qty + ' × ' + FC.lineLabel(l, L))).join('<br>')}</div>
+      <div class="perf"></div><dl class="kv"><dt>${esc(D().paid)}</dt><dd>${FC.money(o.paid)}</dd><dt>${esc(D().due)}</dt><dd>${FC.money(Math.max(0, o.total - o.paid))}</dd></dl></div>
+      <p style="margin-top:20px"><a class="link" href="tel:+14694731065">${esc(D().call)}: (469) 473-1065</a></p>`;
+  }
+  function look(id, last4) {
+    const o = FC.find(id);
+    if (!o || o.phone.replace(/\D/g, '').slice(-4) !== String(last4)) { out.innerHTML = ''; err.textContent = D().notFound; return; }
+    err.textContent = ''; show(o);
+  }
+  f.addEventListener('submit', e => { e.preventDefault(); look(f.o.value, f.p.value.trim()); });
+  const q = new URLSearchParams(location.search).get('o');
+  if (q) { f.o.value = q; const o = FC.find(q); if (o) { err.textContent = ''; show(o); } }
+  document.addEventListener('fc:lang', () => { tr(); if (f.o.value && out.innerHTML) look(f.o.value, f.p.value.trim() || FC.find(f.o.value).phone.replace(/\D/g, '').slice(-4)); });
+  tr();
+})();
+</script>
+</body>
+</html>
