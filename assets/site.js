@@ -3,6 +3,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const FX = window.FX || new Proxy({}, { get: () => () => {} });
   const CATS = ['cakes', 'cupcakes', 'bundles', 'extras', 'fountains'];
 
   let cart = [];
@@ -82,7 +83,8 @@
     if (draft.step === 4) draft = { step: 1, date: null, window: 'afternoon', fulfillment: 'pickup', details: {} };
     const p = $('#panel'); p.classList.add('open'); p.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    renderPanel(); setTimeout(() => $('.close', p).focus(), 60);
+    renderPanel(); FX.sheet($('[data-body]')); FX.in([$('[data-foot]')], 'up', { delay: 260 });
+    setTimeout(() => $('.close', p).focus(), 60);
   }
   function close() {
     const p = $('#panel'); p.classList.remove('open'); p.setAttribute('aria-hidden', 'true');
@@ -101,6 +103,7 @@
   function renderPanel() {
     const body = $('[data-body]'), foot = $('[data-foot]');
     $$('[data-stepsnav] span').forEach((s, i) => i + 1 === draft.step ? s.setAttribute('aria-current', 'step') : s.removeAttribute('aria-current'));
+    FX.ind($('[data-stepsnav]'), $('[data-stepsnav] [aria-current]'), 'step');
     const items = cartItems();
     if (draft.step === 1) {
       body.innerHTML = `<h3 id="sheet-h">${esc(T('yourOrder'))}</h3>` + (items.length ? `<div class="lines">${items.map(l => {
@@ -206,7 +209,8 @@
       fulfillment: draft.fulfillment, address: draft.fulfillment === 'delivery' ? draft.address : '', items, details, notes: draft.notes, photo: draft.photo || null });
     cart = []; saveCart();
     draft.step = 4; refresh(); renderAvail(); renderPanel();
-    $('.sheet').scrollTop = 0;
+    $('.sheet').scrollTop = 0; FX.ind($('[data-stepsnav]'), $('[data-stepsnav] [aria-current]'), 'step');
+    FX.sheet($('[data-body]')); FX.stamp($('.stamp'));
   }
 
   function shrink(file) {
@@ -224,13 +228,14 @@
   /* ---------- events ---------- */
   document.addEventListener('click', e => {
     const t = e.target;
-    const a = t.closest('[data-add]'); if (a) { add(a.dataset.add, a.dataset.opt); return; }
+    const a = t.closest('[data-add]'); if (a) { if (!a.disabled) FX.fly(a); add(a.dataset.add, a.dataset.opt); return; }
     if (t.closest('[data-open]')) { open(); return; }
     if (t.closest('[data-close]')) { close(); return; }
     const st = t.closest('[data-step]');
-    if (st) { const f = $('#of'); if (f) grab(f); draft.step = Number(st.dataset.step); renderPanel(); $('.sheet').scrollTop = 0; return; }
-    const day = t.closest('[data-day]'); if (day && !day.disabled) { draft.date = day.dataset.day; renderPanel(); return; }
-    const mo = t.closest('[data-month]'); if (mo) { const d = FC.parse(month + '-01'); d.setMonth(d.getMonth() + Number(mo.dataset.month)); month = FC.iso(d).slice(0, 7); renderPanel(); return; }
+    if (st) { const f = $('#of'); if (f) grab(f); const was = draft.step; draft.step = Number(st.dataset.step); renderPanel(); $('.sheet').scrollTop = 0;
+      const dir = draft.step > was ? 1 : -1; FX.slide($('[data-body]'), dir); FX.in(Array.from($('[data-body]').children), 'soft', { delay: 60, step: 40 }); FX.in([$('[data-foot]')], 'soft', { delay: 120 }); return; }
+    const day = t.closest('[data-day]'); if (day && !day.disabled) { draft.date = day.dataset.day; renderPanel(); FX.pop($('[data-foot] .pill'), .94); return; }
+    const mo = t.closest('[data-month]'); if (mo) { const d = FC.parse(month + '-01'); d.setMonth(d.getMonth() + Number(mo.dataset.month)); month = FC.iso(d).slice(0, 7); renderPanel(); const dir = Number(mo.dataset.month); FX.slide($('.cal'), dir, { duration: 420 }); FX.slide($('.cal-head b'), dir, { duration: 420 }); return; }
     const inc = t.closest('[data-inc]'), dec = t.closest('[data-dec]');
     if (inc || dec) {
       const [id, opt] = (inc || dec).dataset[inc ? 'inc' : 'dec'].split('|');

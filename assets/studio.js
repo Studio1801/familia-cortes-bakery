@@ -3,6 +3,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const FX = window.FX || new Proxy({}, { get: () => () => {} });
   const D = () => FC.load();
   const SITE = location.origin + location.pathname.replace(/studio\/?(index\.html)?$/, '');
 
@@ -18,11 +19,15 @@
   let tab = 'today', filter = 'open', query = '', calMonth = FC.today().slice(0, 7), calDay = null, bakeRange = 3, moneyMonth = 0;
 
   /* ---------- gate ---------- */
-  function unlock() { $('[data-gate]').hidden = true; $('[data-app]').hidden = false; route(); }
+  function unlock(fromForm) {
+    const go = () => { $('[data-gate]').hidden = true; $('[data-app]').hidden = false; route();
+      if (fromForm) FX.in($$('.rail-mark, .tabs a, .rail-note'), 'left', { step: 40, delay: 60 }); };
+    if (fromForm && !FX.reduced) { $('[data-gate]').classList.add('fx-out'); setTimeout(go, 340); } else go();
+  }
   try { if (sessionStorage.getItem('fc-studio') === '1') unlock(); } catch (e) {}
   $('[data-gate-form]').addEventListener('submit', e => {
     e.preventDefault();
-    if (e.target.pin.value.trim() === '1801') { try { sessionStorage.setItem('fc-studio', '1'); } catch (x) {} unlock(); }
+    if (e.target.pin.value.trim() === '1801') { try { sessionStorage.setItem('fc-studio', '1'); } catch (x) {} unlock(true); }
     else $('[data-gate-err]').textContent = 'That PIN is not right.';
   });
 
@@ -201,6 +206,7 @@
   /* ---------- order sheet ---------- */
   function openOrder(id) {
     const o = FC.find(id); if (!o) return;
+    const wasOpen = $('#op').classList.contains('open') && $('#op').dataset.id === id;
     const steps = ['new', 'confirmed', 'deposit', 'baking', 'ready', 'done'], at = steps.indexOf(o.status);
     const nx = NEXT[o.status];
     const det = o.details || {};
@@ -228,7 +234,8 @@
       ${o.demo ? '<p class="hint">Made-up order for the preview.</p>' : ''}`;
     const p = $('#op'); p.classList.add('open'); p.setAttribute('aria-hidden', 'false'); p.dataset.id = o.id;
     document.body.style.overflow = 'hidden';
-    setTimeout(() => $('.close', p).focus(), 60);
+    if (wasOpen) { FX.pop($('.flow .now', p), .8); FX.pop($('.ticket .no span:last-child', p), .8); FX.count($$('.ticket .kv dd', p).filter(d => /^\$[\d,]+$/.test(d.textContent))); }
+    else { FX.sheet($('[data-op]')); setTimeout(() => $('.close', p).focus(), 60); }
   }
   function closeOrder() { const p = $('#op'); p.classList.remove('open'); p.setAttribute('aria-hidden', 'true'); p.dataset.id = ''; document.body.style.overflow = ''; }
   function rerender() { render(); const id = $('#op').dataset.id; if (id) openOrder(id); }
@@ -247,9 +254,15 @@
     $('[data-view]').innerHTML = V[tab]();
     $$('[data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     const n = D().orders.filter(o => o.status === 'new').length; $('[data-newcount]').textContent = n || '';
+    FX.ind($('.tabs'), $('[data-tab][aria-current]'), 'tab');
   }
-  function route() { const h = location.hash.slice(1); tab = V[h] ? h : 'today'; render(); }
-  window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+  function route(animate) {
+    const h = location.hash.slice(1), next = V[h] ? h : 'today';
+    if (animate && next !== tab) { tab = next; FX.ind($('.tabs'), $(`[data-tab="${tab}"]`), 'tab'); FX.swap($('[data-view]'), render); return; }
+    tab = next; render(); FX.page($('[data-view]'));
+  }
+  window.addEventListener('hashchange', () => { route(true); window.scrollTo({ top: 0, behavior: FX.reduced ? 'auto' : 'smooth' }); });
+  document.addEventListener('fx:resize', () => FX.ind($('.tabs'), $('[data-tab][aria-current]'), 'tab'));
   document.addEventListener('fc:changed', rerender);
 
   /* ---------- events ---------- */
@@ -276,16 +289,16 @@
       const i = FC.dayInfo(nd, o.id), needSlot = o.items.some(l => !(FC.item(l.id) || {}).fountain), needF = o.items.some(l => (FC.item(l.id) || {}).fountain);
       if ((needSlot && i.left < 1) || (needF && i.fountainLeft < 1) || i.closed) { if (!confirm((i.closed ? 'That day is closed.' : 'That day is already full.') + ' Move it there anyway?')) return; }
       FC.update(o.id, { date: nd }); toast('Moved to ' + fd(nd)); return rerender(); }
-    if ((el = g('[data-filter]'))) { filter = el.dataset.filter; return render(); }
-    if ((el = g('[data-cday]'))) { calDay = el.dataset.cday; render(); const h = $('.main h2'); if (h) h.scrollIntoView({ block: 'start' }); return; }
-    if ((el = g('[data-cm]'))) { const v = Number(el.dataset.cm); if (!v) calMonth = FC.today().slice(0, 7); else { const d = FC.parse(calMonth + '-01'); d.setMonth(d.getMonth() + v); calMonth = FC.iso(d).slice(0, 7); } calDay = null; return render(); }
-    if ((el = g('[data-block]'))) { const s = D().settings, d = el.dataset.block; s.blockedDates = s.blockedDates.includes(d) ? s.blockedDates.filter(x => x !== d) : s.blockedDates.concat(d); FC.save(); return render(); }
-    if ((el = g('[data-range]'))) { bakeRange = Number(el.dataset.range); return render(); }
-    if ((el = g('[data-mm]'))) { const v = Number(el.dataset.mm); moneyMonth = v ? moneyMonth + v : 0; return render(); }
+    if ((el = g('[data-filter]'))) { filter = el.dataset.filter; render(); return FX.soft($('[data-view]')); }
+    if ((el = g('[data-cday]'))) { calDay = el.dataset.cday; render(); const h = $('.main h2'); if (h) { FX.in([h], 'up'); FX.soft($('[data-view]')); h.scrollIntoView({ block: 'start', behavior: FX.reduced ? 'auto' : 'smooth' }); } return; }
+    if ((el = g('[data-cm]'))) { const v = Number(el.dataset.cm); if (!v) calMonth = FC.today().slice(0, 7); else { const d = FC.parse(calMonth + '-01'); d.setMonth(d.getMonth() + v); calMonth = FC.iso(d).slice(0, 7); } calDay = null; render(); const dir = Number(el.dataset.cm) || 1; FX.in($$('.vh h1'), 'mask', { duration: 600 }); FX.slide($('.mcal'), dir); FX.in($$('.mcal .mday'), 'wave', { step: 6, cap: 40, duration: 420 }); return; }
+    if ((el = g('[data-block]'))) { const s = D().settings, d = el.dataset.block; s.blockedDates = s.blockedDates.includes(d) ? s.blockedDates.filter(x => x !== d) : s.blockedDates.concat(d); FC.save(); render(); return FX.soft($('[data-view]')); }
+    if ((el = g('[data-range]'))) { bakeRange = Number(el.dataset.range); render(); return FX.soft($('[data-view]')); }
+    if ((el = g('[data-mm]'))) { const v = Number(el.dataset.mm); moneyMonth = v ? moneyMonth + v : 0; render(); FX.in($$('.nums > div'), 'soft', { step: 50 }); return FX.soft($('[data-view]')); }
     if (g('[data-csv]')) return csv();
-    if ((el = g('[data-unblock]'))) { const s = D().settings; s.blockedDates = s.blockedDates.filter(x => x !== el.dataset.unblock); FC.save(); return render(); }
+    if ((el = g('[data-unblock]'))) { const s = D().settings; s.blockedDates = s.blockedDates.filter(x => x !== el.dataset.unblock); FC.save(); render(); return FX.in($$('.chips > *'), 'soft', { step: 30 }); }
     if (g('[data-addblock]')) { const v = $('[name="bd"]').value; const s = D().settings; if (v && !s.blockedDates.includes(v)) { s.blockedDates.push(v); FC.save(); toast('Closed ' + fd(v)); render(); } return; }
-    if (g('[data-reset]')) { if (confirm('Put the made-up preview orders back? Test orders you placed will be removed.')) { FC.reset(); toast('Preview data reset'); render(); } return; }
+    if (g('[data-reset]')) { if (confirm('Put the made-up preview orders back? Test orders you placed will be removed.')) { FC.reset(); toast('Preview data reset'); render(); FX.page($('[data-view]')); } return; }
   });
   document.addEventListener('input', e => { if (e.target.matches('[data-search]')) { query = e.target.value; const pos = e.target.selectionStart; render(); const s = $('[data-search]'); s.focus(); s.setSelectionRange(pos, pos); } });
   document.addEventListener('change', e => {
@@ -299,7 +312,7 @@
     const f = e.target, s = D().settings, n = (k, min, max) => Math.min(max, Math.max(min, Math.round(Number(f[k].value) || 0)));
     s.ordersPerDay = n('ordersPerDay', 1, 30); s.fountainsPerDay = n('fountainsPerDay', 0, 5); s.leadDays = n('leadDays', 0, 30); s.depositPercent = n('depositPercent', 0, 100);
     s.closedWeekdays = $$('[name="cw"]:checked', f).map(c => Number(c.value)); s.payInstructions = f.payInstructions.value.trim();
-    FC.save(); toast('Settings saved'); render();
+    FC.save(); toast('Settings saved'); render(); FX.pop($('[data-set] .pill.go'), .9);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#op').classList.contains('open')) closeOrder(); });
 })();
